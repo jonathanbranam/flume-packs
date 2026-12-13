@@ -1,3 +1,3 @@
 name: web-ui
-description: Guides for browser work - checking a page before you call it done, and known browser and phone problems with their fixes.
-version: 0.1.0
+description: Guides for browser work - checking a page before you call it done, known browser and phone problems with their fixes, and building prototypes for the human to try.
+version: 0.2.0

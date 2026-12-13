@@ -1,6 +1,6 @@
 ---
 name: browser-problems
-description: Known browser and phone problems by symptom, cause and fix - zooming fields, the keyboard, page height, dead taps, drags that stop, pinch and swipe, canvas, plain HTTP.
+description: Known browser and phone problems by symptom, cause and fix - zooming fields and pages, the keyboard, page height, dark mode, dead taps, drags that stop, trackpad pan, pinch and swipe, canvas, plain HTTP.
 ---
 
 # Browser and phone problems
@@ -37,6 +37,43 @@ needs its safe-area padding. If you will not add that, leave `viewport-fit=cover
   help: it only turns off double-tap zoom.
 - [WebKit source](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/API/ios/WKWebViewIOS.mm),
   [W3C rule](https://www.w3.org/WAI/standards-guidelines/act/rules/b4f0c3/)
+
+### A button in a corner is off screen on an iPhone, even after reopening
+
+- **Cause:** Safari zoomed the page itself, not your canvas: a pinch outside the canvas, or a
+  field with text under 16px getting the focus. The page is then larger than the screen and
+  shifted, so a corner control ends up outside it. Safari can bring that zoom back when the page
+  is opened again.
+- **Fix:** in a full-screen app whose canvas has its own zoom, set `touch-action: none` on the
+  app's outer element and `touch-action: pan-y` on panels that scroll, so only the canvas takes a
+  pinch. Use 16px text in fields on touch screens. Pin corner controls with `position: fixed`
+  and safe-area insets. Set `history.scrollRestoration = "manual"` and scroll to 0,0 on load if
+  the page never scrolls.
+- **To find out:** show `visualViewport.scale`, `offsetLeft` and `offsetTop` somewhere on the
+  page. A scale other than 1 means the page itself is zoomed.
+- Fixed and checked on a real iPhone in Safari, December 2026; the cause was not proven.
+  Blocking page zoom outside the canvas is a trade against people who need to zoom; give the
+  canvas its own zoom controls.
+- [MDN](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)
+
+### The main area disappears when a side panel is hidden
+
+- **Cause:** a CSS grid with columns like `0 1fr` (or `250px 1fr`) places its children in order.
+  When the panel is `display: none` or `position: absolute`, it leaves the grid, and the main
+  area moves into the first column, which is 0 wide.
+- **Fix:** give the main area its column: `grid-column: 2`.
+- Seen in Chromium, December 2026. A screenshot at phone size shows it at once.
+
+### Dark mode is half done: the canvas follows the system, your own parts do not
+
+- **Cause:** a library's stylesheet follows the system theme while yours is fixed. React Flow
+  13.1, for one, sets `color-scheme: light dark` on `.react-flow` and colours with
+  `light-dark()`; it has no `colorMode` prop. It obeys `data-theme="light"` or `"dark"` (or a
+  `light` or `dark` class) on an ancestor.
+- **Fix:** define your colours as variables for both themes, and set `data-theme` on `html`
+  yourself. Give the page a System, Light and Dark switch, so testers can see both without
+  changing their computer's settings.
+- Read in React Flow 13.1.0's `dist/style.css`, December 2026.
 
 ### A full-height page is too tall on a phone
 
@@ -158,6 +195,15 @@ needs its safe-area padding. If you will not add that, leave `viewport-fit=cover
   is set. Safari on a Mac also sends its own gesture events, so do not handle one pinch twice. A
   pinch on an iPhone or iPad screen sends no `wheel`: follow two pointers instead.
 - [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Element/wheel_event)
+
+### Two-finger scrolling on a trackpad zooms the canvas instead of moving it
+
+- **Cause:** many canvas libraries zoom on every `wheel` event by default, and a two-finger
+  scroll on a trackpad is a `wheel` event.
+- **Fix:** pan on `wheel` without `ctrlKey` (both `deltaX` and `deltaY`), and zoom when `ctrlKey`
+  is set, which is a pinch or Ctrl with the wheel. In React Flow 13.1 that is `panOnScroll` with
+  `zoomOnPinch`. A mouse wheel then pans too; say that Ctrl and the wheel zooms.
+- Checked on a trackpad by a person, December 2026.
 
 ### Zoom or scroll is far too fast or slow with some mice
 

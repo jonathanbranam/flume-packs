@@ -71,7 +71,26 @@ finger fails.
 If your change touches any of these, read the guide `browser-problems`, then ask the human to try
 it on a real phone. Give them the address and the exact steps, and say what you could not check.
 
-## Writing browser tests
+## Putting it on the human's phone
+
+- Serve the page on an address the phone can reach: the computer's address on the local network,
+  or on a private network such as Tailscale. Bind to that one address, not to every address
+  (`0.0.0.0`). A static page needs no more than `python3 -m http.server PORT --bind ADDRESS`.
+- Plain HTTP on such an address is not a secure context; see `browser-problems`.
+- Give the human the full address and what to try first. Leave the server running while they
+  test, and stop it, by its process id, when they say they are done.
+- Ask for a screenshot of anything that looks wrong, and ask what they did before it: a screenshot
+  taken after zooming around looks like a different bug.
+- On a page with a panel, add a small line that shows the window size, the page's scroll and
+  `visualViewport.scale`. A person can read it out, and it turns a guess into a measurement.
+
+## When WebKit will not start
+
+Playwright downloads WebKit, but on Linux it needs system libraries that only
+`playwright install-deps webkit` installs, and that needs root. If it fails, do not install them
+yourself: tell the human what you could not check, and ask them to try the page on their phone.
+
+
 
 - Wait for a condition, not for a time: `await expect(locator).toBeVisible()`, never
   `waitForTimeout`.
