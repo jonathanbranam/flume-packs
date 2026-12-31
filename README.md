@@ -4,7 +4,10 @@ Packs for flume. A pack is a folder of text (workflows, guides, roles and
 templates) that changes what flume tells the agents working in a project.
 
 Each folder at the top level of this repository that holds a `pack.yaml` is one
-pack. There are none yet.
+pack:
+
+- `web-ui`: guides for browser work: checking a page before calling it done,
+  known browser and phone problems, and building prototypes.
 
 ## Installing a pack
 
